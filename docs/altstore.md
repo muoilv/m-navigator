@@ -39,4 +39,4 @@ Nên dùng một **Apple ID phụ** để đăng nhập AltStore, không dùng A
 
 Mỗi người cần **máy tính riêng chạy AltServer** và **Apple ID riêng**, rồi làm lại các bước ở trên. Với khoảng 10 người, mỗi người phải tự refresh hằng tuần và rất dễ quên. Khi đó **TestFlight** sẽ đỡ việc hơn: app sống 90 ngày, chỉ cần một link mời, không cần máy tính. Cách thiết lập TestFlight xem trong [ci-setup.md](ci-setup.md).
 
-Một lựa chọn khác là **SideStore**: sau khi thiết lập lần đầu thì tự refresh ngay trên iPhone, không cần máy tính chạy AltServer. Đổi lại, phần thiết lập ban đầu phức tạp hơn AltStore.
+Một lựa chọn khác là **SideStore**: sau khi thiết lập lần đầu thì tự refresh ngay trên iPhone, không cần máy tính chạy AltServer. Đổi lại, phần thiết lập ban đầu phức tạp hơn AltStore. Hướng dẫn: [sidestore.md](sidestore.md).

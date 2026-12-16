@@ -11,7 +11,8 @@ TestFlight chạy trên GitHub Actions.
 | `TestFlight` | Chạy tay hoặc push tag `v*` | Build `.rpk` → build/ký app → upload TestFlight |
 | `Unsigned IPA (AltStore)` | Mỗi lần push `main` hoặc tag `v*` | Build `.ipa` chưa ký → [Releases](https://github.com/muoilv/m-navigator/releases/tag/latest) |
 
-- Cài bằng AltStore (Apple ID miễn phí, không cần tài khoản $99): **[docs/altstore.md](docs/altstore.md)**.
+- Cài bằng SideStore (Apple ID miễn phí, tự refresh trên iPhone): **[docs/sidestore.md](docs/sidestore.md)**.
+- Cài bằng AltStore (Apple ID miễn phí, cần máy tính chạy AltServer để refresh): **[docs/altstore.md](docs/altstore.md)**.
 - Phát hành TestFlight cho nhiều người: **[docs/ci-setup.md](docs/ci-setup.md)**.
 
 Trên Windows vẫn làm được phần app trên vòng: `cd band; npm install; npm test; npx aiot build`.

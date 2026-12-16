@@ -1,4 +1,22 @@
-# maps4miband
+# m-navigator
+
+Fork của [maps4miband](https://github.com/ninhhaidang/maps4miband) (AGPL-3.0, remote `upstream`), dùng cho
+một nhóm nhỏ (~10 người) trên iPhone + Xiaomi Smart Band 10. Không cần máy Mac: build, ký và phát hành
+TestFlight chạy trên GitHub Actions.
+
+| Workflow | Khi nào chạy | Việc làm |
+|---|---|---|
+| `CI` | Mỗi lần push / PR | Test + build `.rpk` (Linux), `swift test` + test app trên simulator (macOS) |
+| `Signing setup` | Chạy tay 1 lần | Tạo bundle ID, chứng chỉ, profile (fastlane match) |
+| `TestFlight` | Chạy tay hoặc push tag `v*` | Build `.rpk` → build/ký app → upload TestFlight |
+
+Thiết lập từ đầu trên Windows: **[docs/ci-setup.md](docs/ci-setup.md)**.
+
+Trên Windows vẫn làm được phần app trên vòng: `cd band; npm install; npm test; npx aiot build`.
+
+---
+
+# maps4miband (README gốc)
 
 Dẫn đường trên **Xiaomi Smart Band 11**: bản đồ đơn giản xoay theo hướng đi, mũi tên rẽ, khoảng cách tới chỗ rẽ, rung khi sắp rẽ.
 

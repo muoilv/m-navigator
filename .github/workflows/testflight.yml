@@ -1,0 +1,80 @@
+# Build the band .rpk, bundle it into the iOS app, sign and upload to TestFlight.
+# Trigger: Actions → "TestFlight" → Run workflow, or push a tag like v0.2.0.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: "What to test (shown to testers)"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER }}
+      TEAM_ID: ${{ vars.TEAM_ID }}
+      APP_DISPLAY_NAME: ${{ vars.APP_DISPLAY_NAME }}
+      TESTFLIGHT_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+      EXPORT_COMPLIANCE_EXEMPT: ${{ vars.EXPORT_COMPLIANCE_EXEMPT }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      # Unique, increasing build number: run number followed by the attempt (run 12 → 121, its re-run → 122).
+      BUILD_NUMBER: ${{ github.run_number }}${{ github.run_attempt }}
+      CHANGELOG: ${{ inputs.changelog || github.event.head_commit.message || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from tag (v0.2.0 → 0.2.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "MARKETING_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: band/package-lock.json
+      - name: Build band quick app (bundled into the app by the "Bundle band .rpk" phase)
+        working-directory: band
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npx aiot build
+          ls -l dist/*.rpk
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ios
+
+      - name: Build, sign, upload
+        working-directory: ios
+        run: bundle exec fastlane ios beta
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-build
+          path: |
+            ios/build/*.ipa
+            ios/build/*.dSYM.zip
+            ~/Library/Logs/gym/*.log
+          if-no-files-found: ignore
+          retention-days: 14

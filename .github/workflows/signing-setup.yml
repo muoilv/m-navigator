@@ -1,0 +1,31 @@
+# Run ONCE by hand (Actions → "Signing setup" → Run workflow) after filling the secrets in docs/ci-setup.md.
+# Registers the bundle IDs, creates an Apple Distribution certificate and App Store profiles, and stores
+# them encrypted in your private match repo. Re-run only when the certificate expires or is revoked.
+name: Signing setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  signing:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      APP_IDENTIFIER: ${{ vars.APP_IDENTIFIER }}
+      TEAM_ID: ${{ vars.TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: ios
+      - run: bundle exec fastlane ios signing

@@ -15,3 +15,14 @@ ios/Navigator/.build/
 ios/Navigator/.swiftpm/
 xcuserdata/
 .env
+
+# m-navigator CI / fastlane
+ios/build/
+ios/fastlane/report.xml
+ios/fastlane/README.md
+ios/fastlane/test_output/
+ios/vendor/
+ios/.bundle/
+*.p8
+*.mobileprovision
+*.p12

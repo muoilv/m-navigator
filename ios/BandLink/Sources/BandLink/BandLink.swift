@@ -163,7 +163,7 @@ public final class BandLink {
             let status = reply[varint: 2] ?? 255
             guard status == 0 else { return refuseInstall(status) }
             // The mass reply's slice length wins over the install reply's; neither → the official default.
-            let slice = [reply[varint: 5], sliceHint].compactMap { $0 }.first { $0 > 0 }.map(Int.init) ?? Mass.defaultSlice
+            let slice = [reply[varint: 5], sliceHint].compactMap { $0 }.first { $0 > 0 }.map { Int(clamping: $0) } ?? Mass.defaultSlice
             guard slice > Mass.partHeader else { return refuseInstall(255) }
             parts = Mass.parts(rpk!, from: Int(reply[varint: 4] ?? 0), slice: slice)
             partsTotal = parts.count
